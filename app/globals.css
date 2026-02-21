@@ -1,0 +1,114 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===========================
+   FIX: выпадающие option в select (чтоб были ЧЁРНЫЕ, а не белые на белом)
+   =========================== */
+.tappo-select option {
+  color: #111827 !important;
+  background: #ffffff !important;
+}
+
+/* ===========================
+   Tappo animations (для кнопок)
+   =========================== */
+
+.t-anim-blink {
+  position: relative;
+  overflow: hidden;
+}
+.t-anim-blink::after {
+  content: "";
+  position: absolute;
+  top: -60%;
+  left: -120%;
+  width: 60%;
+  height: 220%;
+  transform: rotate(20deg);
+  background: rgba(255, 255, 255, 0.22);
+  animation: tappo_blink 1.8s ease-in-out infinite;
+}
+@keyframes tappo_blink {
+  0% { left: -120%; }
+  45% { left: 120%; }
+  100% { left: 120%; }
+}
+
+.t-anim-tada { animation: tappo_tada 1.6s ease-in-out infinite; }
+@keyframes tappo_tada {
+  0% { transform: scale(1); }
+  10% { transform: scale(0.95) rotate(-2deg); }
+  20% { transform: scale(1.05) rotate(2deg); }
+  30% { transform: scale(1.03) rotate(-2deg); }
+  40% { transform: scale(1.05) rotate(2deg); }
+  60% { transform: scale(1); }
+  100% { transform: scale(1); }
+}
+
+.t-anim-vibrate { animation: tappo_vibrate 0.9s linear infinite; }
+@keyframes tappo_vibrate {
+  0%, 100% { transform: translate(0,0); }
+  20% { transform: translate(-1px, 1px); }
+  40% { transform: translate(1px, -1px); }
+  60% { transform: translate(-1px, -1px); }
+  80% { transform: translate(1px, 1px); }
+}
+
+.t-anim-shake-x { animation: tappo_shake_x 1.1s ease-in-out infinite; }
+@keyframes tappo_shake_x {
+  0%,100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+
+.t-anim-shake-y { animation: tappo_shake_y 1.1s ease-in-out infinite; }
+@keyframes tappo_shake_y {
+  0%,100% { transform: translateY(0); }
+  20% { transform: translateY(-3px); }
+  40% { transform: translateY(3px); }
+  60% { transform: translateY(-2px); }
+  80% { transform: translateY(2px); }
+}
+
+.t-anim-wobble { animation: tappo_wobble 1.8s ease-in-out infinite; transform-origin: center; }
+@keyframes tappo_wobble {
+  0%,100% { transform: rotate(0deg); }
+  20% { transform: rotate(-2deg); }
+  40% { transform: rotate(2deg); }
+  60% { transform: rotate(-1deg); }
+  80% { transform: rotate(1deg); }
+}
+
+.t-anim-rubber { animation: tappo_rubber 1.7s ease-in-out infinite; }
+@keyframes tappo_rubber {
+  0%,100% { transform: scale3d(1,1,1); }
+  30% { transform: scale3d(1.12,0.92,1); }
+  45% { transform: scale3d(0.92,1.08,1); }
+  60% { transform: scale3d(1.06,0.96,1); }
+  75% { transform: scale3d(0.98,1.02,1); }
+}
+
+.t-anim-pulse { animation: tappo_pulse 1.5s ease-in-out infinite; }
+@keyframes tappo_pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+
+.t-anim-heartbeat { animation: tappo_heartbeat 1.6s ease-in-out infinite; }
+@keyframes tappo_heartbeat {
+  0%,100% { transform: scale(1); }
+  10% { transform: scale(1.06); }
+  20% { transform: scale(1); }
+  30% { transform: scale(1.06); }
+  40% { transform: scale(1); }
+}
+
+@font-face {
+  font-family: "Days Sans Black";
+  src: url("/fonts/DaysSansBlack.woff2") format("woff2"),
+       url("/fonts/DaysSansBlack.woff") format("woff");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+

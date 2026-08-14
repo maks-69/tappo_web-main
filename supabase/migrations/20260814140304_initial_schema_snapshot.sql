@@ -1,8 +1,8 @@
 -- Baseline snapshot of the Tappo application schema as it existed on 2026-08-14.
 --
--- This migration intentionally records the legacy policies verbatim. The next
--- migration replaces them atomically with the hardened access model. Running
--- the complete migration chain produces the secure final state.
+-- On an existing database this migration is deliberately non-destructive: it
+-- does not grant privileges or recreate legacy policies. On a fresh database,
+-- the next migration installs the complete hardened access model.
 
 create schema if not exists extensions;
 create extension if not exists pgcrypto with schema extensions;
@@ -146,98 +146,7 @@ alter table public.events enable row level security;
 alter table public.review_snapshots enable row level security;
 alter table public.taplink_blocks enable row level security;
 
-grant all on table public.users, public.pages, public.pages1,
-  public.nfc_tags, public.events, public.leads,
-  public.review_snapshots, public.taplink_blocks
-  to anon, authenticated, service_role;
-
-drop policy if exists "Auth insert own events" on public.events;
-create policy "Auth insert own events" on public.events
-  for insert to authenticated
-  with check (
-    auth.uid() = user_id
-    and event_type = any (array['nfc_touch', 'page_view', 'review_click', 'button_click']::text[])
-  );
-drop policy if exists "Public insert events" on public.events;
-create policy "Public insert events" on public.events
-  for insert to anon
-  with check (
-    event_type = any (array['nfc_touch', 'page_view', 'review_click', 'button_click']::text[])
-    and user_id is not null
-  );
-drop policy if exists "Read own events" on public.events;
-create policy "Read own events" on public.events
-  for select to authenticated using (auth.uid() = user_id);
-
-drop policy if exists "Allow delete own nfc tags" on public.nfc_tags;
-create policy "Allow delete own nfc tags" on public.nfc_tags
-  for delete to authenticated using (auth.uid() = user_id);
-drop policy if exists "Allow insert own tags" on public.nfc_tags;
-create policy "Allow insert own tags" on public.nfc_tags
-  for insert to authenticated with check (auth.uid() = user_id);
-drop policy if exists "Allow read own tags" on public.nfc_tags;
-create policy "Allow read own tags" on public.nfc_tags
-  for select to authenticated using (auth.uid() = user_id);
-drop policy if exists "Allow update own tags" on public.nfc_tags;
-create policy "Allow update own tags" on public.nfc_tags
-  for update to authenticated
-  using (auth.uid() = user_id) with check (auth.uid() = user_id);
-drop policy if exists "Public read nfc tags" on public.nfc_tags;
-create policy "Public read nfc tags" on public.nfc_tags
-  for select to anon using (true);
-
-drop policy if exists "Allow delete own pages" on public.pages1;
-create policy "Allow delete own pages" on public.pages1
-  for delete to authenticated using (auth.uid() = user_id);
-drop policy if exists "Allow users to read their own pages" on public.pages1;
-create policy "Allow users to read their own pages" on public.pages1
-  for select to authenticated using (auth.uid() = user_id);
-drop policy if exists "Allow users to update their own pages" on public.pages1;
-create policy "Allow users to update their own pages" on public.pages1
-  for update to authenticated
-  using (auth.uid() = user_id) with check (auth.uid() = user_id);
-drop policy if exists "Enable insert for authenticated users only" on public.pages1;
-create policy "Enable insert for authenticated users only" on public.pages1
-  for insert to authenticated with check (true);
-drop policy if exists "Public read pages" on public.pages1;
-create policy "Public read pages" on public.pages1
-  for select to anon using (true);
-drop policy if exists pages1_select_all on public.pages1;
-create policy pages1_select_all on public.pages1
-  for select to public using (true);
-
-drop policy if exists snapshots_delete_own on public.review_snapshots;
-create policy snapshots_delete_own on public.review_snapshots
-  for delete to public using (auth.uid() = user_id);
-drop policy if exists snapshots_insert_own on public.review_snapshots;
-create policy snapshots_insert_own on public.review_snapshots
-  for insert to public with check (auth.uid() = user_id);
-drop policy if exists snapshots_select_own on public.review_snapshots;
-create policy snapshots_select_own on public.review_snapshots
-  for select to public using (auth.uid() = user_id);
-
-drop policy if exists blocks_delete on public.taplink_blocks;
-create policy blocks_delete on public.taplink_blocks
-  for delete to public using (true);
-drop policy if exists blocks_insert on public.taplink_blocks;
-create policy blocks_insert on public.taplink_blocks
-  for insert to public with check (true);
-drop policy if exists blocks_select on public.taplink_blocks;
-create policy blocks_select on public.taplink_blocks
-  for select to public using (true);
-drop policy if exists blocks_update on public.taplink_blocks;
-create policy blocks_update on public.taplink_blocks
-  for update to public using (true);
-drop policy if exists taplink_blocks_delete_auth on public.taplink_blocks;
-create policy taplink_blocks_delete_auth on public.taplink_blocks
-  for delete to public using (auth.uid() is not null);
-drop policy if exists taplink_blocks_select_all on public.taplink_blocks;
-create policy taplink_blocks_select_all on public.taplink_blocks
-  for select to public using (true);
-drop policy if exists taplink_blocks_update_auth on public.taplink_blocks;
-create policy taplink_blocks_update_auth on public.taplink_blocks
-  for update to public using (auth.uid() is not null);
-drop policy if exists taplink_blocks_write_auth on public.taplink_blocks;
-create policy taplink_blocks_write_auth on public.taplink_blocks
-  for insert to public with check (auth.uid() is not null);
+-- The legacy policies are recorded for audit in
+-- supabase/snapshots/20260814_legacy_policies.sql. They are intentionally not
+-- executable as part of the migration chain.
 
